@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WarmLead | Тест</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Подключаем Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --bg: #050505;
+            --panel: #0f0f11;
+            --border: #222226;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #00ffaa;
+            --accent-hover: #00cc88;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            background-image: radial-gradient(circle at 50% 0%, #111 0%, #050505 70%);
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text);
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 255, 170, 0.05);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        h1, h2 {
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 2rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: #000;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 10px rgba(0, 255, 170, 0.1);
+        }
+
+        button {
+            width: 100%;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: var(--accent-hover);
+            box-shadow: 0 0 15px rgba(0, 255, 170, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .option-btn {
+            background: #000;
+            color: var(--text);
+            border: 1px solid var(--border);
+            text-align: left;
+            margin-bottom: 0.8rem;
+            font-weight: 400;
+        }
+
+        .option-btn:hover {
+            background: #111;
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #222;
+            border-radius: 2px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .question-meta {
+            font-size: 0.8rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .success-icon {
+            font-size: 3rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Логотип -->
+    <div class="logo">Warm<span>Lead</span></div>
+
+    <!-- ГЛАВНЫЙ ЭКРАН (Ввод телеграма) -->
+    <div id="start-screen" class="container">
+        <h1>Приветствуем!</h1>
+        <p>Перед началом теста укажите ваш ник в Telegram, чтобы мы знали, кто проходит тестирование.</p>
+        <form id="start-form">
+            <input type="text" id="tg-input" placeholder="@username" required autocomplete="off">
+            <button type="submit">Начать тест</button>
+        </form>
+    </div>
+
+    <!-- ЭКРАН ТЕСТА -->
+    <div id="test-screen" class="container hidden">
+        <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <span id="question-meta" class="question-meta">Вопрос 1 из 10</span>
+        <h2 id="question-text">Текст вопроса</h2>
+        <div id="options-container">
+            <!-- Кнопки вариантов ответов будут добавляться через JS -->
+        </div>
+    </div>
+
+    <!-- ЭКРАН УСПЕХА -->
+    <div id="success-screen" class="container hidden" style="text-align: center;">
+        <div class="success-icon">✓</div>
+        <h2>Спасибо!</h2>
+        <p>Ваши ответы успешно отправлены. Мы свяжемся с вами в ближайшее время.</p>
+    </div>
+
+    <script>
+        // --- НАСТРОЙКИ SUPABASE ---
+        const SUPABASE_URL = 'https://haormfwgwxogvbryhen.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_ZgpCG9JfJqLL_01jN23sQA_yEeKioLI'; 
+        
+        // ВАЖНО: Переменную назвали dbClient, чтобы избежать конфликта с библиотекой supabase
+        const dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // --- ВОПРОСЫ ---
+        const questions = [
+            { id: 1, text: 'Слышали ли вы раньше об арбитраже трафика?', options: ['Да', 'Нет'] },
+            { id: 2, text: 'Готовы ли вы уделять работе от 6 часов в день 6 дней в неделю?', options: ['Да', 'Нет'] },
+            { id: 3, text: 'Есть ли у вас доступ к ноутбуку в течение рабочего дня?', options: ['Да', 'Нет'] },
+            { id: 4, text: 'Знакомы ли вы с такими приложениями, как Dolphin Anty и AdsPower (ADS browser)?', options: ['Да', 'Нет'] },
+            { id: 5, text: 'WarmLead в вашем понимании — это:', options: ['«Темка-мутка»', 'Офис, где обманывают людей на деньги', 'Компания, занимающаяся арбитражем трафика'] },
+            { id: 6, text: 'Планируете ли вы совмещать нашу работу с другой работой?', options: ['Да', 'Нет'] },
+            { id: 7, text: 'Что для вас важнее в работе?', options: ['Стабильный доход', 'Рост и развитие', 'Свободный график', 'Команда и атмосфера'] },
+            { id: 8, text: 'Как вы справляетесь с рутинными задачами и монотонной работой?', options: ['Легко, концентрируюсь', 'Нужны перерывы', 'Тяжело, теряю фокус'] },
+            { id: 9, text: 'Оцените свой уровень владения ПК и интернет-инструментами:', options: ['Уверенный пользователь', 'Средний', 'Базовый'] },
+            { id: 10, text: 'Готовы ли выходить на краткие брифинги с командой каждый рабочий день в 20:00?', options: ['Да', 'Нет'] }
+        ];
+
+        // --- ПЕРЕМЕННЫЕ СОСТОЯНИЯ ---
+        let username = '';
+        let currentQuestionIndex = 0;
+        let answers = {};
+        let isSubmitting = false;
+
+        // --- DOM ЭЛЕМЕНТЫ ---
+        const startScreen = document.getElementById('start-screen');
+        const testScreen = document.getElementById('test-screen');
+        const successScreen = document.getElementById('success-screen');
+        
+        const startForm = document.getElementById('start-form');
+        const tgInput = document.getElementById('tg-input');
+        
+        const progressFill = document.getElementById('progress-fill');
+        const questionMeta = document.getElementById('question-meta');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+
+        // --- ЛОГИКА ТЕСТА ---
+        startForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = tgInput.value.trim();
+            if (val) {
+                username = val.startsWith('@') ? val : '@' + val;
+                startScreen.classList.add('hidden');
+                testScreen.classList.remove('hidden');
+                renderQuestion();
+            }
+        });
+
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            
+            const progress = (currentQuestionIndex / questions.length) * 100;
+            progressFill.style.width = `${progress}%`;
+            
+            questionMeta.textContent = `Вопрос ${currentQuestionIndex + 1} из ${questions.length}`;
+            questionText.textContent = q.text;
+            
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => handleAnswer(q.id, option);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        async function handleAnswer(questionId, option) {
+            if (isSubmitting) return;
+            answers[questionId] = option;
+
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                progressFill.style.width = '100%';
+                await submitAnswers();
+            }
+        }
+
+        async function submitAnswers() {
+            isSubmitting = true;
+            optionsContainer.innerHTML = '<p style="text-align:center; color: var(--accent);">Отправка данных...</p>';
+
+            const { error } = await dbClient
+                .from('test_submissions')
+                .insert([
+                    { 
+                        telegram_username: username, 
+                        answers: answers 
+                    }
+                ]);
+
+            if (error) {
+                console.error(error);
+                alert('Ошибка отправки: ' + error.message);
+                optionsContainer.innerHTML = '<p style="text-align:center; color:red;">Ошибка. Попробуйте перезагрузить страницу.</p>';
+            } else {
+                testScreen.classList.add('hidden');
+                successScreen.classList.remove('hidden');
+            }
+            isSubmitting = false;
+        }
+    </script>
+</body>
+</html>
