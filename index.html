@@ -18,7 +18,7 @@
             --border: #222226;
             --text: #e2e8f0;
             --text-muted: #94a3b8;
-            --accent: #00ffaa;
+            --accent: #00ffaa; /* Киберпанк неон */
             --accent-hover: #00cc88;
         }
 
@@ -40,6 +40,7 @@
             background-image: radial-gradient(circle at 50% 0%, #111 0%, #050505 70%);
         }
 
+        /* Минималистичный логотип */
         .logo {
             font-size: 1.2rem;
             font-weight: 700;
@@ -123,6 +124,7 @@
             cursor: not-allowed;
         }
 
+        /* Стили для вариантов ответов */
         .option-btn {
             background: #000;
             color: var(--text);
@@ -209,10 +211,11 @@
 
     <script>
         // --- НАСТРОЙКИ SUPABASE ---
-        const SUPABASE_URL = 'https://haormfwgwxogvbryhen.supabase.co';
+        // Исправленный URL!
+        const SUPABASE_URL = 'https://haormfwgvxogvbrhyhen.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_ZgpCG9JfJqLL_01jN23sQA_yEeKioLI'; 
         
-        // ВАЖНО: Переменную назвали dbClient, чтобы избежать конфликта с библиотекой supabase
+        // Переменную назвали dbClient, чтобы избежать конфликта с библиотекой supabase
         const dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         // --- ВОПРОСЫ ---
