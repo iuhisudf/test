@@ -73,14 +73,14 @@
 
         h1, h2 {
             font-weight: 600;
-            margin-bottom: 1rem;
+            margin-bottom: 0.5rem; /* Уменьшил отступ для заголовка */
         }
 
-        p {
+        .subtitle {
             color: var(--text-muted);
-            font-size: 0.95rem;
-            line-height: 1.5;
+            font-size: 0.85rem; /* Меньший размер шрифта */
             margin-bottom: 2rem;
+            display: block;
         }
 
         input[type="text"] {
@@ -182,8 +182,9 @@
 
     <!-- ГЛАВНЫЙ ЭКРАН (Ввод телеграма) -->
     <div id="start-screen" class="container">
-        <h1>Приветствуем!</h1>
-        <p>Перед началом теста укажите ваш ник в Telegram, чтобы мы знали, кто проходит тестирование.</p>
+        <h1>Укажите ваш ник в Telegram</h1>
+        <span class="subtitle">Чтобы мы знали, кто проходит тест</span>
+        
         <form id="start-form">
             <input type="text" id="tg-input" placeholder="@username" required autocomplete="off">
             <button type="submit">Начать тест</button>
@@ -206,16 +207,14 @@
     <div id="success-screen" class="container hidden" style="text-align: center;">
         <div class="success-icon">✓</div>
         <h2>Спасибо!</h2>
-        <p>Ваши ответы успешно отправлены. Мы свяжемся с вами в ближайшее время.</p>
+        <p style="color: var(--text-muted); margin-top: 0.5rem; font-size: 0.95rem;">Ваши ответы успешно отправлены. Мы свяжемся с вами в ближайшее время.</p>
     </div>
 
     <script>
         // --- НАСТРОЙКИ SUPABASE ---
-        // Исправленный URL!
         const SUPABASE_URL = 'https://haormfwgvxogvbrhyhen.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_ZgpCG9JfJqLL_01jN23sQA_yEeKioLI'; 
         
-        // Переменную назвали dbClient, чтобы избежать конфликта с библиотекой supabase
         const dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         // --- ВОПРОСЫ ---
